@@ -23,3 +23,23 @@ class Manager:
             if tenant.apartment not in self.apartments:
                 return False
         return True
+
+    def get_apartment_costs(self, apartment_key: str, year: int | None, month: int | None) -> float:
+        if apartment_key not in self.apartments:
+            raise KeyError(f"Apartment '{apartment_key}' does not exist.")
+
+        if month is not None and not (1 <= month <= 12):
+            raise KeyError(f"Invalid month: {month}. Must be between 1 and 12.")
+
+        total = 0.0
+        for bill in self.bills:
+            if bill.apartment != apartment_key:
+                continue
+            if year is not None and bill.date.year != year:
+                continue
+            if month is not None and bill.date.month != month:
+                continue
+            total += float(bill.amount)
+
+        return round(total, 2)
+
