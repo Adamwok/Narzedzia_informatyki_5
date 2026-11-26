@@ -24,22 +24,22 @@ class Manager:
                 return False
         return True
 
-    def get_apartment_costs(self, apartment_key: str, year: int | None, month: int | None) -> float:
+    def get_apartment_costs(self, apartment_key: str, year: int | None = None, month: int | None = None,) -> float | None:
         if apartment_key not in self.apartments:
-            raise KeyError(f"Apartment '{apartment_key}' does not exist.")
+            return None
 
         if month is not None and not (1 <= month <= 12):
-            raise KeyError(f"Invalid month: {month}. Must be between 1 and 12.")
+            raise ValueError(f"Invalid month: {month}. Expected 1-12.")
 
         total = 0.0
         for bill in self.bills:
             if bill.apartment != apartment_key:
                 continue
-            if year is not None and bill.date.year != year:
+            if year is not None and bill.settlement_year != year:
                 continue
-            if month is not None and bill.date.month != month:
+            if month is not None and bill.settlement_month != month:
                 continue
-            total += float(bill.amount)
+            total += float(bill.amount_pln)
 
         return round(total, 2)
 
