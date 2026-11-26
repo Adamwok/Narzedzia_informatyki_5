@@ -101,3 +101,54 @@ class TenantSettlement(BaseModel):
     bills_pln: float
     total_due_pln: float
     balance_pln: float
+
+def create_apartment_settlement(self, apartment_key: str, year: int, month: int) -> ApartmentSettlement | None:
+        total_bills = self.get_apartment_costs(apartment_key, year, month)
+        if total_bills is None:
+            return None
+
+        total_rent = 0.0
+        total_due = round(total_rent + total_bills, 2)
+
+        return ApartmentSettlement(
+            apartment=apartment_key,
+            month=month,
+            year=year,
+            total_rent_pln=total_rent,
+            total_bills_pln=total_bills,
+            total_due_pln=total_due,
+        )
+
+def create_tenant_settlements(self, apartment_settlement: ApartmentSettlement,) -> list[TenantSettlement]:
+    apartment_key = apartment_settlement.apartment
+    if apartment_key not in self.apartments:
+        return []
+
+    active_tenants = [
+        tenant_key
+        for tenant_key, tenant in self.tenants.items()
+        if tenant.apartment == apartment_key
+    ]
+
+    if not active_tenants:
+        return []
+
+    bills_share = round(apartment_settlement.total_bills_pln / len(active_tenants), 2)
+    rent = 0.0
+    total_due = round(rent + bills_share, 2)
+    balance = round(0.0 - total_due, 2)
+    settlement_id = f"{apartment_key}_{apartment_settlement.year}_{apartment_settlement.month:02d}"
+
+    return [
+        TenantSettlement(
+            tenant=tenant_key,
+            apartment_settlement=settlement_id,
+            month=apartment_settlement.month,
+            year=apartment_settlement.year,
+            rent_pln=rent,
+            bills_pln=bills_share,
+            total_due_pln=total_due,
+            balance_pln=balance,
+        )
+        for tenant_key in active_tenants
+    ]
